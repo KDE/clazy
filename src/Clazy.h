@@ -106,6 +106,7 @@ public:
     bool VisitDecl(clang::Decl *decl);
     bool VisitStmt(clang::Stmt *stm);
     void HandleTranslationUnit(clang::ASTContext &ctx) override;
+    /// Takes ownership of the check (check.first), it is deleted together with this consumer
     void addCheck(const std::pair<CheckBase *, RegisteredCheck> &check);
 
     ClazyContext *context() const
@@ -118,7 +119,7 @@ private:
     ClazyContext *const m_context;
     clazy::VisitHelper::Visitors m_visitors;
     clang::ast_matchers::MatchFinder *m_matchFinder = nullptr;
-    std::vector<std::unique_ptr<CheckBase>> m_createdChecks;
+    std::vector<std::unique_ptr<CheckBase>> m_ownedChecks;
 };
 
 #endif
