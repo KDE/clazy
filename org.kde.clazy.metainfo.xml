@@ -1169,6 +1169,7 @@
           <li xml:lang="sv">Nya kontroller:</li>
           <li xml:lang="tr">Yeni denetimler:</li>
           <li xml:lang="uk">Нові перевірки:</li>
+          <li xml:lang="zh-CN">新建检查：</li>
           <li>readlock-detaching</li>
           <li xml:lang="ar">readlock-detaching</li>
           <li xml:lang="ca">readlock-detaching</li>
@@ -1384,6 +1385,7 @@
           <li xml:lang="sv">Nya kontroller:</li>
           <li xml:lang="tr">Yeni denetimler:</li>
           <li xml:lang="uk">Нові перевірки:</li>
+          <li xml:lang="zh-CN">新建检查：</li>
           <li>qbytearray-conversion-to-c-style</li>
           <li xml:lang="ar">qbytearray-conversion-to-c-style</li>
           <li xml:lang="ca">qbytearray-conversion-to-c-style</li>
@@ -3554,6 +3556,7 @@
           <li xml:lang="sv">Nya kontroller:</li>
           <li xml:lang="tr">Yeni denetimler:</li>
           <li xml:lang="uk">Нові перевірки:</li>
+          <li xml:lang="zh-CN">新建检查：</li>
           <li>thread-with-slots</li>
           <li xml:lang="ar">thread-with-slots</li>
           <li xml:lang="ca">thread-with-slots</li>
@@ -3807,6 +3810,7 @@
           <li xml:lang="sv">Nya kontroller:</li>
           <li xml:lang="tr">Yeni denetimler:</li>
           <li xml:lang="uk">Нові перевірки:</li>
+          <li xml:lang="zh-CN">新建检查：</li>
           <li>install-event-filter</li>
           <li xml:lang="ar">install-event-filter</li>
           <li xml:lang="ca">install-event-filter</li>
@@ -4159,6 +4163,7 @@
           <li xml:lang="sv">Nya kontroller:</li>
           <li xml:lang="tr">Yeni denetimler:</li>
           <li xml:lang="uk">Нові перевірки:</li>
+          <li xml:lang="zh-CN">新建检查：</li>
           <li>child-event-qobject-cast</li>
           <li xml:lang="ar">child-event-qobject-cast</li>
           <li xml:lang="ca">child-event-qobject-cast</li>
