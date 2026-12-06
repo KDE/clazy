@@ -111,6 +111,8 @@ def dump_ast(check: Check):
     for test in check.tests:
         for cppStandard in test.cppStandards:
             for version in test.qt_major_versions:
+                if version not in args.qt_versions:
+                    continue
                 if version == 6 and cppStandard == "c++14":
                     continue # Qt6 requires C++17
                 ast_filename = test.filename + f"_{cppStandard}_{version}.ast"

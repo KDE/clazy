@@ -61,8 +61,11 @@ def run_unit_test(test: Test, is_standalone, is_tidy, cppStandard, qt_major_vers
     if test.check.clazy_standalone_only and not is_standalone:
         return True
 
+    if qt_major_version not in config.qt_versions:
+        return True
+
     qt = qt_installation(qt_major_version, config.verbose)
-    if qt is None:
+    if qt is None or qt.int_version == 0:
         return True  # silently skip
 
     if is_tidy and (test.isScript() or test.only_qt or test.qt_developer):
