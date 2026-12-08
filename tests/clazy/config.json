@@ -19,6 +19,10 @@
             "checks": ["qstring-allocations", "foreach"]
         },
         {
+            "filename": "qt_namespace_not_identifier.cpp",
+            "checks": ["const-signal-or-slot"]
+        },
+        {
             "filename": "werror.cpp",
             "flags": "-Werror",
             "must_fail": true,
