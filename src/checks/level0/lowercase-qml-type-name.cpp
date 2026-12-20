@@ -39,6 +39,14 @@ void LowercaseQMlTypeName::VisitStmt(clang::Stmt *stmt)
         return;
     }
 
+    // QML value types can have lowercase names.
+    if (const auto *templateArgs = func->getTemplateSpecializationArgs(); templateArgs && templateArgs->size() > 0) {
+        const auto &typeArg = templateArgs->get(0);
+        if (typeArg.getKind() == TemplateArgument::Type && !clazy::isQObject(typeArg.getAsType()->getAsCXXRecordDecl(), m_context->qtNamespace())) {
+            return;
+        }
+    }
+
     auto *literal = clazy::getFirstChildOfType2<StringLiteral>(arg);
     if (!literal) {
         return;
