@@ -45,12 +45,11 @@ ClazyASTConsumer::ClazyASTConsumer(ClazyContext *context)
     m_matchFinder = new clang::ast_matchers::MatchFinder();
 }
 
-void ClazyASTConsumer::addCheck(const std::pair<CheckBase *, RegisteredCheck> &check)
+void ClazyASTConsumer::addCheck(std::unique_ptr<CheckBase> check, const RegisteredCheck &registeredCheck)
 {
-    CheckBase *checkBase = check.first;
-    m_visitors.addCheck(check.second.options, checkBase);
-    checkBase->registerASTMatchers(*m_matchFinder);
-    m_ownedChecks.emplace_back(checkBase);
+    m_visitors.addCheck(registeredCheck.options, check.get());
+    check->registerASTMatchers(*m_matchFinder);
+    m_ownedChecks.push_back(std::move(check));
 }
 
 ClazyASTConsumer::~ClazyASTConsumer()
@@ -115,12 +114,12 @@ std::unique_ptr<clang::ASTConsumer> ClazyASTAction::CreateASTConsumer(CompilerIn
     auto astConsumer = std::make_unique<ClazyASTConsumer>(m_context);
     if (clazy::VisitHelper::shouldCheckFile(InFile)) {
         for (const auto &requestedCheck : m_checks) {
-            auto *check = requestedCheck.factory();
+            std::unique_ptr<CheckBase> check(requestedCheck.factory());
             check->m_context = m_context;
             if (requestedCheck.options & RegisteredCheck::Option_PreprocessorCallbacks) {
                 check->enablePreProcessorCallbacks(ci.getPreprocessor());
             }
-            astConsumer->addCheck({check, requestedCheck});
+            astConsumer->addCheck(std::move(check), requestedCheck);
         }
     }
 
@@ -346,12 +345,12 @@ std::unique_ptr<ASTConsumer> ClazyStandaloneASTAction::CreateASTConsumer(Compile
     auto *astConsumer = new ClazyASTConsumer(context);
 
     for (const auto &requestedCheck : requestedChecks) {
-        auto *check = requestedCheck.factory();
+        std::unique_ptr<CheckBase> check(requestedCheck.factory());
         check->m_context = context;
         if (requestedCheck.options & RegisteredCheck::Option_PreprocessorCallbacks) {
             check->enablePreProcessorCallbacks(ci.getPreprocessor());
         }
-        astConsumer->addCheck({check, requestedCheck});
+        astConsumer->addCheck(std::move(check), requestedCheck);
     }
 
     return std::unique_ptr<ASTConsumer>(astConsumer);
