@@ -110,9 +110,12 @@ bool SuppressionManager::isSuppressed(const std::string &checkName,
         return true;
 
     if (auto it = suppressions.checkWildcardsToSkipByLine.find(lineNumber); it != suppressions.checkWildcardsToSkipByLine.end()) {
-        return std::ranges::any_of(it->second, [&checkName](const llvm::Regex &regex) {
-            return regex.match(checkName);
-        });
+        if (std::ranges::any_of(it->second, [&checkName](const llvm::Regex &regex) {
+                return regex.match(checkName);
+            })) {
+            return true;
+        }
+        // Not suppressed for this line, but the line might be inside a NOLINTBEGIN/NOLINTEND region
     }
 
     for (const auto &rangeSuppression : suppressions.checkWildcardsRanges) {

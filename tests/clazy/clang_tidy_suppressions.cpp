@@ -60,3 +60,11 @@ void testNestedRegionSuppression()
     // NOLINTEND(clazy-qstring-allocations)
     // NOLINTEND(clazy-qdatetime-utc)
 }
+
+void testLineSuppressionInsideRegion()
+{
+    QString s;
+    // NOLINTBEGIN(clazy-qdatetime-utc)
+    if (s == "suppressed by line and region" && QDateTime::currentDateTime().toSecsSinceEpoch() < 0) {} // NOLINT(clazy-qstring-allocations)
+    // NOLINTEND(clazy-qdatetime-utc)
+}
