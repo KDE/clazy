@@ -116,11 +116,16 @@ bool SuppressionManager::isSuppressed(const std::string &checkName,
     }
 
     for (const auto &rangeSuppression : suppressions.checkWildcardsRanges) {
-        if (rangeSuppression.begin <= lineNumber && rangeSuppression.end >= lineNumber) {
-            return rangeSuppression.checksToSkipWildcard.empty()
-                || std::ranges::any_of(rangeSuppression.checksToSkipWildcard, [&checkName](const llvm::Regex &regex) {
-                       return regex.match(checkName);
-                   });
+        if (rangeSuppression.begin > lineNumber || rangeSuppression.end < lineNumber) {
+            continue;
+        }
+        // Ranges can be nested, so keep looking if this one does not suppress the check
+        const bool suppressesCheck =
+            rangeSuppression.checksToSkipWildcard.empty() || std::ranges::any_of(rangeSuppression.checksToSkipWildcard, [&checkName](const llvm::Regex &regex) {
+                return regex.match(checkName);
+            });
+        if (suppressesCheck) {
+            return true;
         }
     }
 
