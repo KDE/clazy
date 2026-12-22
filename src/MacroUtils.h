@@ -65,6 +65,21 @@ inline bool isInAnyMacro(const clang::ASTContext *context, clang::SourceLocation
     });
 }
 
+/**
+ * Returns the source text between the parentheses of a function-like macro invocation, without surrounding whitespace.
+ * For example `a, "b"` for `FOO( a, "b" )`. Returns an empty string if the invocation has no parentheses.
+ */
+inline llvm::StringRef macroArgumentsText(clang::CharSourceRange invocation, const clang::SourceManager &sm, const clang::LangOptions &lo)
+{
+    const llvm::StringRef text = clang::Lexer::getSourceText(invocation, sm, lo);
+    const size_t openParen = text.find('(');
+    const size_t closeParen = text.rfind(')');
+    if (openParen == llvm::StringRef::npos || closeParen == llvm::StringRef::npos || closeParen < openParen) {
+        return {};
+    }
+    return text.slice(openParen + 1, closeParen).trim();
+}
+
 }
 
 #endif

@@ -1,0 +1,2 @@
+use-string-literal-operators/insertion.h:7:12: warning: Use u"..."_s instead of QStringLiteral (add 'using namespace Qt::StringLiterals;' to enable the fix-it) [-Wclazy-use-string-literal-operators]
+use-string-literal-operators/header_directive.cpp:5:13: warning: Use u"..."_s instead of QStringLiteral [-Wclazy-use-string-literal-operators]

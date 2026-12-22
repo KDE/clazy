@@ -107,6 +107,7 @@
 #include "checks/manuallevel/unused-result-check.h"
 #include "checks/manuallevel/use-arrow-operator-instead-of-data.h"
 #include "checks/manuallevel/use-chrono-in-qtimer.h"
+#include "checks/manuallevel/use-string-literal-operators.h"
 #include "checks/manuallevel/used-qunused-variable.h"
 
 template<typename T>
@@ -158,6 +159,8 @@ void CheckManager::registerChecks()
     registerCheck(check<UnusedResultCheck>("unused-result-check", ManualCheckLevel, RegisteredCheck::Option_VisitsStmts, true));
     registerCheck(check<UseArrowOperatorInsteadOfData>("use-arrow-operator-instead-of-data", ManualCheckLevel, RegisteredCheck::Option_VisitsStmts, false));
     registerCheck(check<UseChronoInQTimer>("use-chrono-in-qtimer", ManualCheckLevel, RegisteredCheck::Option_VisitsStmts, true));
+    registerCheck(check<UseStringLiteralOperators>("use-string-literal-operators", ManualCheckLevel, RegisteredCheck::Option_VisitsStmts, true));
+    registerFixIt(1, "fix-use-string-literal-operators", "use-string-literal-operators");
     registerCheck(check<UsedQUnusedVariable>("used-qunused-variable", ManualCheckLevel, RegisteredCheck::Option_VisitsDecls, false));
     registerCheck(check<ConnectByName>("connect-by-name", CheckLevel0, RegisteredCheck::Option_VisitsDecls, false));
     registerCheck(check<ConnectNonSignal>("connect-non-signal", CheckLevel0, RegisteredCheck::Option_VisitsStmts, true));

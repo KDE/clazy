@@ -1,0 +1,25 @@
+{
+    "minimum_qt_version": 60400,
+    "tests": [
+        {
+            "filename": "main.cpp",
+            "has_fixits": true,
+            "qt_major_versions": [6]
+        },
+        {
+            "filename": "scoping.cpp",
+            "has_fixits": true,
+            "qt_major_versions": [6]
+        },
+        {
+            "filename": "insertion.cpp",
+            "has_fixits": true,
+            "qt_major_versions": [6]
+        },
+        {
+            "filename": "header_directive.cpp",
+            "has_fixits": true,
+            "qt_major_versions": [6]
+        }
+    ]
+}

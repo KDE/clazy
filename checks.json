@@ -43,6 +43,20 @@
             "preprocessor_callbacks": true
         },
         {
+            "name": "use-string-literal-operators",
+            "class_name": "UseStringLiteralOperators",
+            "level": -1,
+            "minimum_qt_version": 60400,
+            "categories": ["readability"],
+            "visits_stmts": true,
+            "can_ignore_includes": true,
+            "fixits": [
+                {
+                    "name": "use-string-literal-operators"
+                }
+            ]
+        },
+        {
             "name": "qdebug-printf-style",
             "class_name": "QDebugPrintfStyle",
             "level": -1,

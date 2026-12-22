@@ -1,0 +1,4 @@
+use-string-literal-operators/insertion.h:7:12: warning: Use u"..."_s instead of QStringLiteral (add 'using namespace Qt::StringLiterals;' to enable the fix-it) [-Wclazy-use-string-literal-operators]
+use-string-literal-operators/insertion.cpp:12:17: warning: Use u"..."_s instead of QStringLiteral [-Wclazy-use-string-literal-operators]
+use-string-literal-operators/insertion.cpp:18:17: warning: Use u"..."_s instead of QStringLiteral [-Wclazy-use-string-literal-operators]
+use-string-literal-operators/insertion.cpp:19:21: warning: Use "..."_ba instead of QByteArrayLiteral [-Wclazy-use-string-literal-operators]

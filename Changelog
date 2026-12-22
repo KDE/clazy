@@ -18,6 +18,7 @@ Features:
  * clazy-standalone: new -line-filter option, using the same JSON format as clang-tidy, to restrict warnings to specific line ranges (handy for only linting the lines changed in a diff)
  * New check "cache-model-rolenames"
  * New check qdebug-printf-style: Rewrites `qDebug() << a << b` statements to the printf-style `qDebug("...", a, b)`, which generates less code
+ * New check use-string-literal-operators: Suggests the Qt 6.4 string literal operators `_s`, `_ba` and `_L1` instead of QStringLiteral, QByteArrayLiteral, QLatin1String and the deprecated `_qs` and `_qba`
  * New `run-clazy-clang-tidy` script that wraps clang-tidy, loads the Clazy plugin and excludes `moc_compilation.cpp` files to speed up linting and reduce noise
 Notes:
  * CMake 3.16 is the minimum version for configuring clazy

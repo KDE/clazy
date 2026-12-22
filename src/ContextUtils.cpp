@@ -8,10 +8,13 @@
 #include "TypeUtils.h"
 #include "clazy_stl.h"
 
+#include <clang/AST/ASTContext.h>
 #include <clang/AST/Decl.h>
 #include <clang/AST/DeclBase.h>
 #include <clang/AST/DeclCXX.h>
 #include <clang/AST/DeclFriend.h>
+#include <clang/AST/ParentMapContext.h>
+#include <clang/AST/Stmt.h>
 #include <clang/Basic/LLVM.h>
 #include <clang/Basic/SourceLocation.h>
 #include <clang/Basic/SourceManager.h>
@@ -50,6 +53,49 @@ static std::string nameForContext(DeclContext *context)
     return {};
 }
 
+llvm::SmallVector<UsingDirectiveDecl *, 4> clazy::visibleUsingDirectives(const SourceManager &sm, const DeclContext *scope, SourceLocation usageLoc)
+{
+    llvm::SmallVector<UsingDirectiveDecl *, 4> result;
+    for (; scope; scope = scope->getParent()) {
+        for (UsingDirectiveDecl *directive : scope->using_directives()) {
+            if (sm.isBeforeInTranslationUnit(directive->getBeginLoc(), usageLoc)) {
+                result.push_back(directive);
+            }
+        }
+    }
+    return result;
+}
+
+llvm::SmallVector<UsingDirectiveDecl *, 4> clazy::visibleUsingDirectives(ASTContext &context, const Stmt *stmt, SourceLocation usageLoc)
+{
+    const SourceManager &sm = context.getSourceManager();
+    llvm::SmallVector<UsingDirectiveDecl *, 4> result;
+    const Decl *innermostDecl = nullptr;
+
+    // Clang doesn't register block-scope directives in any DeclContext, so look for them in the enclosing blocks
+    for (auto parents = context.getParents(*stmt); !parents.empty(); parents = context.getParents(parents[0])) {
+        if (const auto *decl = parents[0].get<Decl>(); decl && !innermostDecl) {
+            innermostDecl = decl;
+        }
+        const auto *block = parents[0].get<CompoundStmt>();
+        if (!block) {
+            continue;
+        }
+        for (const Stmt *child : block->body()) {
+            const auto *declStmt = dyn_cast<DeclStmt>(child);
+            auto *directive = declStmt && declStmt->isSingleDecl() ? dyn_cast<UsingDirectiveDecl>(const_cast<Decl *>(declStmt->getSingleDecl())) : nullptr;
+            if (directive && sm.isBeforeInTranslationUnit(directive->getBeginLoc(), usageLoc)) {
+                result.push_back(directive);
+            }
+        }
+    }
+
+    if (innermostDecl) {
+        result.append(visibleUsingDirectives(sm, innermostDecl->getDeclContext(), usageLoc));
+    }
+    return result;
+}
+
 std::string clazy::getMostNeededQualifiedName(const SourceManager &sourceManager,
                                               CXXMethodDecl *method,
                                               DeclContext *currentScope,
@@ -67,22 +113,11 @@ std::string clazy::getMostNeededQualifiedName(const SourceManager &sourceManager
     auto visibleContexts = clazy::contextsForDecl(currentScope);
 
     // Collect using directives
-    std::vector<UsingDirectiveDecl *> usings;
     if (honourUsingDirectives) {
-        for (DeclContext *context : visibleContexts) {
-            for (UsingDirectiveDecl *directive : context->using_directives()) {
-                usings.push_back(directive);
+        for (UsingDirectiveDecl *directive : visibleUsingDirectives(sourceManager, currentScope, usageLoc)) {
+            if (NamespaceDecl *ns = directive->getNominatedNamespace()) {
+                visibleContexts.push_back(ns->getFirstDecl());
             }
-        }
-    }
-
-    for (UsingDirectiveDecl *u : usings) {
-        NamespaceDecl *ns = u->getNominatedNamespace();
-        if (ns) {
-            if (sourceManager.isBeforeInSLocAddrSpace(usageLoc, u->getBeginLoc())) {
-                continue;
-            }
-            visibleContexts.push_back(ns->getFirstDecl());
         }
     }
 

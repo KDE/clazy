@@ -76,6 +76,20 @@ SourceLocation PreProcessorVisitor::endOfIncludeSection() const
     return m_includeInfo.back().filenameRange.getEnd();
 }
 
+SourceLocation PreProcessorVisitor::endOfLastUnconditionalIncludeBefore(SourceLocation loc) const
+{
+    const SourceManager &sm = m_pp.getSourceManager();
+    for (const IncludeInfo &info : llvm::reverse(m_includeInfo)) {
+        const SourceLocation end = info.filenameRange.getEnd();
+        if (!info.isConditional && sm.isBeforeInTranslationUnit(end, loc)) {
+            const auto [fileID, offset] = sm.getDecomposedLoc(end);
+            const size_t lineEnd = sm.getBufferData(fileID).find('\n', offset);
+            return lineEnd == StringRef::npos ? SourceLocation() : end.getLocWithOffset(lineEnd - offset);
+        }
+    }
+    return {};
+}
+
 std::string PreProcessorVisitor::getTokenSpelling(const MacroDefinition &def) const
 {
     if (!def) {
@@ -186,6 +200,8 @@ void PreProcessorVisitor::InclusionDirective(clang::SourceLocation,
                                              clang::SrcMgr::CharacteristicKind)
 {
     if (m_pp.isInPrimaryFile() && !clazy::endsWith(FileName.str(), ".moc")) {
-        m_includeInfo.push_back(IncludeInfo{FileName, IsAngled, FilenameRange});
+        const PreprocessorLexer *lexer = m_pp.getCurrentLexer();
+        const bool isConditional = lexer->conditional_begin() != lexer->conditional_end();
+        m_includeInfo.push_back(IncludeInfo{FileName, IsAngled, FilenameRange, isConditional});
     }
 }
