@@ -43,3 +43,10 @@ void testMultipleChecksInOneComment()
     // NOLINTNEXTLINE(clazy-qstring-allocations,clazy-qdatetime-utc)
     if (s == "suppressed both checks" && QDateTime::currentDateTime().toSecsSinceEpoch() < 0) {}
 }
+
+void testAllWarningsOfLineSuppressed()
+{
+    if (QString("suppressed") == "both warnings") {} // NOLINT
+    // NOLINTNEXTLINE
+    if (QString("suppressed") == "both warnings") {}
+}
