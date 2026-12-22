@@ -19,6 +19,7 @@ Features:
  * New check "cache-model-rolenames"
  * New check qdebug-printf-style: Rewrites `qDebug() << a << b` statements to the printf-style `qDebug("...", a, b)`, which generates less code
  * New `run-clazy-clang-tidy` script that wraps clang-tidy, loads the Clazy plugin and excludes `moc_compilation.cpp` files to speed up linting and reduce noise
+ * Improve handling of NOLINT comments
 Notes:
  * CMake 3.16 is the minimum version for configuring clazy
  * Fix false positives/missing warnings with namespaced Qt and later LLVM 22.x versions
