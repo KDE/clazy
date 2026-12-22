@@ -111,7 +111,9 @@ bool SuppressionManager::isSuppressed(const std::string &checkName,
         return true;
 
     if (auto it = suppressions.checkWildcardsToSkipByLine.find(lineNumber); it != suppressions.checkWildcardsToSkipByLine.end()) {
-        return it->second.match(checkName);
+        return std::ranges::any_of(it->second, [&checkName](const llvm::Regex &regex) {
+            return regex.match(checkName);
+        });
     }
 
     for (const auto &rangeSuppression : suppressions.checkWildcardsRanges) {
@@ -183,7 +185,7 @@ void SuppressionManager::parseFile(FileID id, const SourceManager &sm, const cla
                     suppressions.skipNextLine.insert(lineNumberToSuppress);
                 } else {
                     for (llvm::Regex &split : splitDisabledChecksText(disableText)) {
-                        suppressions.checkWildcardsToSkipByLine.insert({lineNumberToSuppress, std::move(split)});
+                        suppressions.checkWildcardsToSkipByLine[lineNumberToSuppress].push_back(std::move(split));
                     }
                 }
             }
