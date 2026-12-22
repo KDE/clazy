@@ -68,3 +68,10 @@ void testLineSuppressionInsideRegion()
     if (s == "suppressed by line and region" && QDateTime::currentDateTime().toSecsSinceEpoch() < 0) {} // NOLINT(clazy-qstring-allocations)
     // NOLINTEND(clazy-qdatetime-utc)
 }
+
+void testRegionSuppressionOfOtherTool()
+{
+    // NOLINTBEGIN(bugprone-unused-return-value)
+    QString warnme = "not suppressed, region only names a check of another tool";
+    // NOLINTEND(bugprone-unused-return-value)
+}

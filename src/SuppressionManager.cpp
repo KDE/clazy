@@ -181,7 +181,11 @@ void SuppressionManager::parseFile(FileID id, const SourceManager &sm, const cla
                 } else {
                     const auto [beginLineNumber, disabledChecks] = checkRangeStack.top();
                     checkRangeStack.pop();
-                    suppressions.checkWildcardsRanges.push_back(CheckBeginAndEnd{splitDisabledChecksText(disabledChecks), beginLineNumber, lineNumber});
+                    std::vector<llvm::Regex> checksToSkip = splitDisabledChecksText(disabledChecks);
+                    // An empty list means all checks, unless only checks of other tools were listed
+                    if (disabledChecks.empty() || !checksToSkip.empty()) {
+                        suppressions.checkWildcardsRanges.push_back(CheckBeginAndEnd{std::move(checksToSkip), beginLineNumber, lineNumber});
+                    }
                 }
 
             } else {
