@@ -50,3 +50,13 @@ void testAllWarningsOfLineSuppressed()
     // NOLINTNEXTLINE
     if (QString("suppressed") == "both warnings") {}
 }
+
+void testNestedRegionSuppression()
+{
+    QString s;
+    // NOLINTBEGIN(clazy-qdatetime-utc)
+    // NOLINTBEGIN(clazy-qstring-allocations)
+    if (s == "suppressed by inner region" && QDateTime::currentDateTime().toSecsSinceEpoch() < 0) {}
+    // NOLINTEND(clazy-qstring-allocations)
+    // NOLINTEND(clazy-qdatetime-utc)
+}
