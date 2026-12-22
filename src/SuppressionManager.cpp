@@ -50,12 +50,22 @@ static std::string parseDisabledChecks(const std::string &comment, size_t parent
     return "";
 }
 
+// Whitespace in the check list is ignored, "NOLINTBEGIN( check1, check2 )" matches "NOLINTEND(check1,check2)"
+static std::string trimWhitespace(const std::string &disableText)
+{
+    std::string result;
+    for (const auto &split : clazy::splitString(disableText, ',')) {
+        result += StringRef(split).trim().str() + ',';
+    }
+    return result;
+}
+
 static std::vector<llvm::Regex> splitDisabledChecksText(const std::string &disableText)
 {
     std::vector<llvm::Regex> disabledChecksRegexes;
     for (const auto &split : clazy::splitString(disableText, ',')) {
-        if (split.find("clazy-") == 0) {
-            StringRef sanitizedCheckName = llvm::StringRef(split).substr(strlen("clazy-")).rtrim();
+        StringRef sanitizedCheckName = StringRef(split).trim();
+        if (sanitizedCheckName.consume_front("clazy-")) {
             disabledChecksRegexes.push_back(createRegexFromGlob(sanitizedCheckName));
         }
     }
@@ -176,7 +186,7 @@ void SuppressionManager::parseFile(FileID id, const SourceManager &sm, const cla
                 checkRangeStack.push({lineNumber, beginChecks});
             } else if (const int idx = comment.find("NOLINTEND", foundNolint); idx != -1) {
                 const std::string &endChecks = parseDisabledChecks(comment, idx + strlen("NOLINTEND"));
-                if (checkRangeStack.empty() || checkRangeStack.top().second != endChecks) {
+                if (checkRangeStack.empty() || trimWhitespace(checkRangeStack.top().second) != trimWhitespace(endChecks)) {
                     llvm::errs() << "unmatched 'NOLINTEND' comment without a previous 'NOLINTBEGIN' comment\n";
                 } else {
                     const auto [beginLineNumber, disabledChecks] = checkRangeStack.top();
