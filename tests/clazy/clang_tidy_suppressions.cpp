@@ -75,3 +75,19 @@ void testRegionSuppressionOfOtherTool()
     QString warnme = "not suppressed, region only names a check of another tool";
     // NOLINTEND(bugprone-unused-return-value)
 }
+
+void testWhitespaceInCheckList()
+{
+    QString s;
+    if (s == "suppressed both checks" && QDateTime::currentDateTime().toSecsSinceEpoch() < 0) {} // NOLINT( clazy-qstring-allocations , clazy-qdatetime-utc )
+    // NOLINTNEXTLINE(clazy-qstring-allocations, clazy-qdatetime-utc)
+    if (s == "suppressed both checks" && QDateTime::currentDateTime().toSecsSinceEpoch() < 0) {}
+
+    // Whitespace does not have to be the same for begin and end
+    // NOLINTBEGIN(clazy-qstring-allocations, clazy-qdatetime-utc)
+    if (s == "suppressed both checks" && QDateTime::currentDateTime().toSecsSinceEpoch() < 0) {}
+    // NOLINTEND( clazy-qstring-allocations,clazy-qdatetime-utc )
+
+    // Whitespace before the parenthesis is not part of the syntax, this is a plain NOLINT
+    if (s == "suppressed all checks" && QDateTime::currentDateTime().toSecsSinceEpoch() < 0) {} // NOLINT (clazy-bla)
+}
