@@ -84,7 +84,7 @@ bool SuppressionManager::isSuppressed(const std::string &checkName,
         it = m_processedFileIDs.find(fileID.getHashValue());
     }
 
-    Suppressions &suppressions = it->second;
+    const Suppressions &suppressions = it->second;
 
     // Case 1: clazy:skip, the whole file is skipped, regardless of which check
     if (suppressions.skipEntireFile) {
@@ -104,7 +104,6 @@ bool SuppressionManager::isSuppressed(const std::string &checkName,
 
     const LineNumber lineNumber = sm.getSpellingLineNumber(loc);
     if (suppressions.skipNextLine.count(lineNumber) > 0) {
-        suppressions.skipNextLine.erase(lineNumber);
         return true;
     }
     if (suppressions.checksToSkipByLine.find(LineAndCheckName(lineNumber, checkName)) != suppressions.checksToSkipByLine.cend())
