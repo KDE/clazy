@@ -1,0 +1,145 @@
+#include <QtCore/QByteArray>
+#include <QtCore/QString>
+#include <QtCore/QStringList>
+
+using namespace Qt::StringLiterals;
+
+#define CHECK(x) (void)(x)
+#define CHECK_TWICE(x) (void)(x), (void)(x)
+#define OUTER_CHECK(x) CHECK(x)
+#define SOME_MACRO "x"
+#define LIT QStringLiteral("x")
+#define BYTES QByteArrayLiteral("x")
+#define WRAPPER(x) QStringLiteral(x)
+#define ALIAS QStringLiteral
+#define L1_LIT QLatin1String("x")
+#define QS_LIT u"x"_qs
+
+void takesString(const QString &, int = 0);
+void takesLatin1(QLatin1String);
+
+struct Members {
+    QString member = u"member"_s; // Warn
+};
+
+void testWarn(QString s = u"default argument"_s)
+{
+    // Every conversion
+    s = u"x"_s;
+    QByteArray ba = "x"_ba;
+    takesLatin1("x"_L1);
+    takesLatin1("x"_L1);
+    takesLatin1("x"_L1);
+    takesLatin1("x"_L1);
+    s = u"x"_s;
+    ba = "x"_ba;
+
+    // Empty literals and whitespace
+    s = u""_s;
+    s = u"x"_s;
+    s = u"x"_s;
+
+    // Raw strings, also with parentheses
+    s = uR"(a "quoted" (x))"_s;
+    ba = R"x(a)")x"_ba;
+    takesLatin1(R"(raw)"_L1);
+    s = uR"(raw)"_s;
+
+    // Escapes and non-ASCII characters
+    s = u"\xff"_s;
+    s = u"a\n\"%1\""_s.arg(1);
+    s = u"é\u20ac"_s;
+    takesLatin1("\xe9"_L1);
+
+    // Embedded NUL, both sides use the size of the literal
+    s = u"a\0b"_s;
+    ba = "a\0b"_ba;
+
+    // Arguments of other macros, only one warning each
+    CHECK(u"x"_s);
+    CHECK("x"_ba);
+    CHECK_TWICE(u"x"_s);
+    OUTER_CHECK(u"x"_s);
+
+    // Nested in other expressions
+    takesString(u"x"_s, 1);
+    static const auto str = u"x"_s;
+    const QStringList list{u"a"_s, u"b"_s};
+    auto lambda = [] {
+        return u"x"_s;
+    };
+    QLatin1String v = "x"_L1;
+}
+
+template<typename T>
+QString testTemplate(T)
+{
+    return u"x"_s; // Warn once
+}
+
+void instantiate()
+{
+    testTemplate(1);
+    testTemplate('c');
+}
+
+void testDontWarn()
+{
+    // Already modern
+    QString s = u"x"_s;
+    QByteArray ba = "x"_ba;
+    takesLatin1("x"_L1);
+
+    // Concatenated literals
+    s = QStringLiteral("a" "b");
+    takesLatin1(QLatin1String("a" "b"));
+    s = u"a" u"b"_qs;
+
+    // Other macros as argument
+    s = QStringLiteral(SOME_MACRO);
+    s = QStringLiteral("a" SOME_MACRO);
+    ba = QByteArrayLiteral(SOME_MACRO);
+    takesLatin1(QLatin1String(SOME_MACRO));
+
+    // Already has an encoding prefix
+    s = QStringLiteral(u"x");
+    ba = QByteArrayLiteral(u8"x");
+
+    // The fix-it would drop the comment
+    s = QStringLiteral(/* comment */ "x");
+    s = QStringLiteral("x" /* comment */);
+    takesLatin1(QLatin1String("x" /* comment */));
+
+    // Comes from a macro body
+    s = LIT;
+    CHECK(LIT);
+    ba = BYTES;
+    s = WRAPPER("x");
+    s = ALIAS("x");
+    takesLatin1(L1_LIT);
+    s = QS_LIT;
+
+    // Only the two macros are supported inside of other macros
+    CHECK(QLatin1String("x"));
+    CHECK(u"x"_qs);
+
+    // QLatin1String stops at the NUL, _L1 doesn't
+    takesLatin1(QLatin1String("a\0b"));
+
+    // Declarations and other constructors
+    QLatin1String v("x");
+    QLatin1String v2{"x"};
+    takesLatin1(QLatin1String("x", 1));
+    takesLatin1(QLatin1String(ba));
+}
+
+namespace OtherLibrary
+{
+int operator""_qba(const char *, size_t);
+}
+
+void testOtherOperator()
+{
+    using OtherLibrary::operator""_qba;
+    int i = "x"_qba; // OK, not from Qt
+}

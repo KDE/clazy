@@ -58,6 +58,10 @@ public:
     bool hasInclude(const std::string &fileName, bool IsAngled) const;
     clang::SourceLocation endOfIncludeSection() const;
 
+    // Returns the end of the line with the last #include of the main file that's before loc and not inside of an #if.
+    // Invalid if there's none.
+    clang::SourceLocation endOfLastUnconditionalIncludeBefore(clang::SourceLocation loc) const;
+
 protected:
     void MacroExpands(const clang::Token &MacroNameTok, const clang::MacroDefinition &, clang::SourceRange range, const clang::MacroArgs *) override;
     void InclusionDirective(clang::SourceLocation HashLoc,
@@ -91,6 +95,7 @@ private:
         clang::StringRef fileName;
         bool IsAngled;
         clang::CharSourceRange filenameRange;
+        bool isConditional; // Inside of an #if, #ifdef, ...
     };
 
     std::vector<IncludeInfo> m_includeInfo;

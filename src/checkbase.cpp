@@ -220,23 +220,24 @@ std::string CheckBase::tag() const
     return !m_context || m_context->m_isClangTidy ? "" : " [-Wclazy-" + m_name + ']';
 }
 
-void CheckBase::emitWarning(clang::SourceLocation loc, std::string error, const std::vector<FixItHint> &fixits, bool printWarningTag)
+bool CheckBase::emitWarning(clang::SourceLocation loc, std::string error, const std::vector<FixItHint> &fixits, bool printWarningTag)
 {
     if (m_context->suppressionManager.isSuppressed(m_name, loc, sm(), lo())) {
-        return;
+        return false;
     }
 
     if (m_context->shouldIgnoreFile(loc)) {
-        return;
+        return false;
     }
 
     if (!m_context->passesLineFilter(loc)) {
-        return;
+        return false;
     }
 
     if (loc.isMacroID()) {
         if (warningAlreadyEmitted(loc)) {
-            return; // For warnings in macro arguments we get a warning in each place the argument is used within the expanded macro, so filter all the dups
+            return false; // For warnings in macro arguments we get a warning in each place the argument is used within the expanded macro, so filter all the
+                          // dups
         }
         m_emittedWarningsInMacro.push_back(loc.getRawEncoding());
     }
@@ -257,6 +258,7 @@ void CheckBase::emitWarning(clang::SourceLocation loc, std::string error, const 
     }
 
     m_queuedManualInterventionWarnings.clear();
+    return true;
 }
 
 void CheckBase::emitInternalError(SourceLocation loc, std::string error)

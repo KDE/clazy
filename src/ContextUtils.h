@@ -14,6 +14,7 @@
 #include <clang/AST/DeclCXX.h>
 #include <clang/AST/Stmt.h>
 #include <clang/AST/Type.h>
+#include <llvm/ADT/SmallVector.h>
 #include <llvm/Support/Casting.h>
 
 #include <string>
@@ -132,6 +133,20 @@ T *firstContextOfType(clang::DeclContext *context)
 
     return clazy::firstContextOfType<T>(context->getParent());
 }
+
+/**
+ * Returns the using directives which precede usageLoc in scope or any of the scopes around it.
+ *
+ * Directives inside function bodies aren't part of any DeclContext, use the overload taking a Stmt to get those too.
+ * Directives which are only reachable through another nominated namespace aren't returned.
+ */
+llvm::SmallVector<clang::UsingDirectiveDecl *, 4>
+visibleUsingDirectives(const clang::SourceManager &sm, const clang::DeclContext *scope, clang::SourceLocation usageLoc);
+
+/**
+ * Overload which returns the using directives visible to stmt, including the ones in the blocks around it.
+ */
+llvm::SmallVector<clang::UsingDirectiveDecl *, 4> visibleUsingDirectives(clang::ASTContext &context, const clang::Stmt *stmt, clang::SourceLocation usageLoc);
 
 /**
  * Returns fully/semi-fully qualified name for a method, but doesn't over-qualify with namespaces

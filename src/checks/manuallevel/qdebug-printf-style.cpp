@@ -5,6 +5,7 @@
 
 #include "qdebug-printf-style.h"
 #include "HierarchyUtils.h"
+#include "MacroUtils.h"
 #include "StringUtils.h"
 
 #include <clang/AST/AST.h>
@@ -317,13 +318,7 @@ void QDebugPrintfStyle::VisitStmt(clang::Stmt *stmt)
 
     StringRef category;
     if (hasCategory) {
-        const StringRef invocation = Lexer::getSourceText(macroRange, sourceManager, lo());
-        const size_t openParen = invocation.find('(');
-        const size_t closeParen = invocation.rfind(')');
-        if (openParen == StringRef::npos || closeParen == StringRef::npos || closeParen <= openParen) {
-            return;
-        }
-        category = invocation.substr(openParen + 1, closeParen - openParen - 1).trim();
+        category = clazy::macroArgumentsText(macroRange, sourceManager, lo());
         if (category.empty()) {
             return;
         }
