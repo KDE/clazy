@@ -35,3 +35,11 @@ void testRegionSupression()
     const int suppressMe = QDateTime::currentDateTime().toSecsSinceEpoch();
     // NOLINTEND(clazy-qdatetime-utc)
 }
+
+void testMultipleChecksInOneComment()
+{
+    QString s;
+    if (s == "suppressed both checks" && QDateTime::currentDateTime().toSecsSinceEpoch() < 0) {} // NOLINT(clazy-qstring-allocations,clazy-qdatetime-utc)
+    // NOLINTNEXTLINE(clazy-qstring-allocations,clazy-qdatetime-utc)
+    if (s == "suppressed both checks" && QDateTime::currentDateTime().toSecsSinceEpoch() < 0) {}
+}
