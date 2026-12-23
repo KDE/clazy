@@ -35,6 +35,7 @@
 
 #include <cstdlib>
 #include <mutex>
+#include <tuple>
 
 using namespace clang;
 using namespace clang::ast_matchers;
@@ -251,7 +252,9 @@ void ClazyASTAction::PrintHelp(llvm::raw_ostream &ros) const
     std::lock_guard<std::mutex> lock(CheckManager::lock());
     RegisteredCheck::List checks = m_checkManager->availableChecks(MaxCheckLevel);
 
-    std::ranges::sort(checks, checkLessThanByLevel);
+    std::ranges::sort(checks, {}, [](const RegisteredCheck &check) {
+        return std::tie(check.level, check.name);
+    });
 
     ros << "Available checks and FixIts:\n\n";
 
