@@ -102,8 +102,7 @@ bool SuppressionManager::isSuppressed(const std::string &checkName,
     }
 
     // Case 2: clazy:excludeall=foo, the check foo will be ignored for this file
-    const bool checkIsSuppressed = suppressions.checksToSkip.find(checkName) != suppressions.checksToSkip.cend();
-    if (checkIsSuppressed) {
+    if (suppressions.checksToSkip.contains(checkName)) {
         return true;
     }
 
@@ -113,36 +112,25 @@ bool SuppressionManager::isSuppressed(const std::string &checkName,
     }
 
     const LineNumber lineNumber = sm.getSpellingLineNumber(loc);
-    if (suppressions.skipNextLine.count(lineNumber) > 0) {
+    if (suppressions.skipNextLine.contains(lineNumber) || suppressions.checksToSkipByLine.contains({lineNumber, checkName})) {
         return true;
     }
-    if (suppressions.checksToSkipByLine.find(LineAndCheckName(lineNumber, checkName)) != suppressions.checksToSkipByLine.cend())
+
+    const auto matchesCheck = [&checkName](const std::vector<llvm::Regex> &regexes) {
+        return std::ranges::any_of(regexes, [&checkName](const llvm::Regex &regex) {
+            return regex.match(checkName);
+        });
+    };
+
+    if (auto it = suppressions.checkWildcardsToSkipByLine.find(lineNumber); it != suppressions.checkWildcardsToSkipByLine.end() && matchesCheck(it->second)) {
         return true;
-
-    if (auto it = suppressions.checkWildcardsToSkipByLine.find(lineNumber); it != suppressions.checkWildcardsToSkipByLine.end()) {
-        if (std::ranges::any_of(it->second, [&checkName](const llvm::Regex &regex) {
-                return regex.match(checkName);
-            })) {
-            return true;
-        }
-        // Not suppressed for this line, but the line might be inside a NOLINTBEGIN/NOLINTEND region
     }
 
-    for (const auto &rangeSuppression : suppressions.checkWildcardsRanges) {
-        if (rangeSuppression.begin > lineNumber || rangeSuppression.end < lineNumber) {
-            continue;
-        }
-        // Ranges can be nested, so keep looking if this one does not suppress the check
-        const bool suppressesCheck =
-            rangeSuppression.checksToSkipWildcard.empty() || std::ranges::any_of(rangeSuppression.checksToSkipWildcard, [&checkName](const llvm::Regex &regex) {
-                return regex.match(checkName);
-            });
-        if (suppressesCheck) {
-            return true;
-        }
-    }
-
-    return false;
+    // Regions can be nested, any of them can suppress the check
+    return std::ranges::any_of(suppressions.checkWildcardsRanges, [&](const CheckBeginAndEnd &region) {
+        const bool containsLine = region.begin <= lineNumber && lineNumber <= region.end;
+        return containsLine && (region.checksToSkipWildcard.empty() || matchesCheck(region.checksToSkipWildcard));
+    });
 }
 
 void SuppressionManager::parseFile(FileID id, const SourceManager &sm, const clang::LangOptions &lo) const
