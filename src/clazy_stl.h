@@ -155,13 +155,6 @@ inline std::vector<std::string> splitString(const char *str, char separator)
     return clazy::splitString(std::string(str), separator);
 }
 
-template<typename Container, typename LessThan>
-void sort_and_remove_dups(Container &c, LessThan lessThan)
-{
-    std::ranges::sort(c, lessThan);
-    c.erase(std::unique(c.begin(), c.end()), c.end());
-}
-
 inline std::string unquoteString(const std::string &str)
 {
     // If first and last are ", return what's in between quotes:

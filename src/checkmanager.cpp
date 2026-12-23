@@ -132,9 +132,7 @@ RegisteredCheck::List CheckManager::requestedChecksThroughEnv(std::vector<std::s
 
 RegisteredCheck::List::const_iterator CheckManager::checkForName(const RegisteredCheck::List &checks, const std::string &name) const
 {
-    return std::ranges::find_if(checks, [name](const RegisteredCheck &r) {
-        return r.name == name;
-    });
+    return std::ranges::find(checks, name, &RegisteredCheck::name);
 }
 
 RegisteredFixIt::List CheckManager::availableFixIts(const std::string &checkName) const
@@ -194,7 +192,9 @@ RegisteredCheck::List CheckManager::requestedChecks(std::vector<std::string> &ar
     // #4 Add checks from requested level
     RegisteredCheck::List checksFromRequestedLevel = checksForLevel(requestedLevel);
     std::ranges::copy(checksFromRequestedLevel, std::back_inserter(result));
-    clazy::sort_and_remove_dups(result, checkLessThan);
+    std::ranges::sort(result, {}, &RegisteredCheck::name);
+    const auto duplicates = std::ranges::unique(result, {}, &RegisteredCheck::name);
+    result.erase(duplicates.begin(), duplicates.end());
     CheckManager::removeChecksFromList(result, userDisabledChecks);
 
     return result;
