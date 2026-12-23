@@ -94,12 +94,9 @@ std::string QPropertyTypeMismatch::cleanupType(QualType type, bool unscoped) con
     po.SuppressScope = unscoped;
 
     std::string str = type.getAsString(po);
-    str.erase(std::remove_if(str.begin(),
-                             str.end(),
-                             [](char c) {
-                                 return std::isspace(c);
-                             }),
-              str.end());
+    std::erase_if(str, [](char c) {
+        return std::isspace(c);
+    });
 
     return str;
 }
