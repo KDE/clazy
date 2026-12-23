@@ -82,7 +82,7 @@ static bool isArgFuncWithOnlyQString(CallExpr *callExpr)
     }
 
     ParmVarDecl *firstParam = method->getParamDecl(0);
-    if (clazy::classNameFor(firstParam) != "QString" && !clazy::startsWith(firstParam->getType().getAsString(), "const char &")) {
+    if (clazy::classNameFor(firstParam) != "QString" && !firstParam->getType().getAsString().starts_with("const char &")) {
         return false;
     }
 

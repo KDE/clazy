@@ -69,7 +69,7 @@ void QRequiredResultCandidates::VisitDecl(clang::Decl *decl)
             return;
         }
 
-        if (clazy::startsWith(methodName, "to") || clazy::startsWith(methodName, "operator") || !clazy::endsWith(methodName, "ed")) {
+        if (methodName.starts_with("to") || methodName.starts_with("operator") || !methodName.ends_with("ed")) {
             return;
         }
 

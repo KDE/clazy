@@ -8,7 +8,6 @@
 #include "jnisignatures.h"
 #include "HierarchyUtils.h"
 #include "StringUtils.h"
-#include "clazy_stl.h"
 
 #include <clang/AST/Decl.h>
 #include <clang/AST/DeclCXX.h>
@@ -74,7 +73,7 @@ void JniSignatures::checkFunctionCall(Stmt *stm)
     }
 
     const std::string qualifiedName = funDecl->getQualifiedNameAsString();
-    if (!clazy::startsWith(qualifiedName, "QAndroidJniObject::")) {
+    if (!qualifiedName.starts_with("QAndroidJniObject::")) {
         return;
     }
 

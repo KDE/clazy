@@ -44,7 +44,7 @@ inline bool hasCharPtrArgument(clang::FunctionDecl *func, int expected_arguments
     }
 
     for (auto *param : Utils::functionParameters(func)) {
-        if (clazy::startsWith(param->getType().getAsString(), "const char *")) { // On Qt6.8, an "&" is at the end
+        if (param->getType().getAsString().starts_with("const char *")) { // On Qt6.8, an "&" is at the end
             return true;
         }
     }

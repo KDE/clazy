@@ -13,7 +13,6 @@
 #include "StringUtils.h"
 #include "Utils.h"
 #include "checkbase.h"
-#include "clazy_stl.h"
 
 #include <clang/AST/Decl.h>
 #include <clang/AST/DeclCXX.h>
@@ -97,7 +96,7 @@ void DetachingMember::VisitStmt(clang::Stmt *stm)
     if (parentOp) {
         FunctionDecl *parentFunc = parentOp->getDirectCallee();
         const std::string parentFuncName = parentFunc ? parentFunc->getNameAsString() : "";
-        if (clazy::startsWith(parentFuncName, "operator")) {
+        if (parentFuncName.starts_with("operator")) {
             // m_foo[0] = ... is OK
             return;
         }
@@ -112,7 +111,7 @@ void DetachingMember::VisitStmt(clang::Stmt *stm)
         }
     }
 
-    const bool returnsNonConstIterator = memberCall && clazy::endsWith(memberCall->getType().getAsString(lo()), "iterator");
+    const bool returnsNonConstIterator = memberCall && memberCall->getType().getAsString(lo()).ends_with("iterator");
     if (returnsNonConstIterator) {
         // If we're calling begin()/end() as arguments to a function taking non-const iterators it's fine
         // Such as qSort(list.begin(), list.end());

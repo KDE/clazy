@@ -21,7 +21,7 @@ RuleOfBase::RuleOfBase(const std::string &name, Options options)
 
 bool RuleOfBase::isBlacklisted(CXXRecordDecl *record) const
 {
-    if (!record || clazy::startsWith(record->getQualifiedNameAsString(), "std::")) {
+    if (!record || record->getQualifiedNameAsString().starts_with("std::")) {
         return true;
     }
 

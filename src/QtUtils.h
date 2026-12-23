@@ -9,7 +9,6 @@
 
 #include "StringUtils.h"
 #include "Utils.h"
-#include "clazy_stl.h"
 
 #include <clang/AST/ASTContext.h>
 #include <clang/AST/Decl.h>
@@ -230,7 +229,7 @@ inline clang::CXXMethodDecl *receiverMethodForConnect(clang::CallExpr *call, con
 inline bool isUIFile(clang::SourceLocation loc, const clang::SourceManager &sm)
 {
     const std::string filename = Utils::filenameForLoc(loc, sm);
-    return clazy::startsWith(filename, "ui_") && clazy::endsWith(filename, ".h");
+    return filename.starts_with("ui_") && filename.ends_with(".h");
 }
 
 }

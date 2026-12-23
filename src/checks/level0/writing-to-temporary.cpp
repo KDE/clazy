@@ -114,7 +114,7 @@ void WritingToTemporary::VisitStmt(clang::Stmt *stmt)
         return;
     }
 
-    if (!isOptionSet("widen-criteria") && !isKnownType(record->getNameAsString()) && !clazy::startsWith(secondFunc->getNameAsString(), "set")) {
+    if (!isOptionSet("widen-criteria") && !isKnownType(record->getNameAsString()) && !secondFunc->getNameAsString().starts_with("set")) {
         return;
     }
 

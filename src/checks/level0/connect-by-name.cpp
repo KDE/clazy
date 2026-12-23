@@ -31,7 +31,7 @@ void ConnectByName::VisitDecl(clang::Decl *decl)
 
     for (auto *method : record->methods()) {
         std::string name = method->getNameAsString();
-        if (clazy::startsWith(name, "on_")) {
+        if (name.starts_with("on_")) {
             QtAccessSpecifierType qst = accessSpecifierManager->qtAccessSpecifierType(method);
             if (qst == QtAccessSpecifier_Slot) {
                 auto tokens = clazy::splitString(name, '_');

@@ -185,7 +185,7 @@ void PreProcessorVisitor::InclusionDirective(clang::SourceLocation,
                                              bool,
                                              clang::SrcMgr::CharacteristicKind)
 {
-    if (m_pp.isInPrimaryFile() && !clazy::endsWith(FileName.str(), ".moc")) {
+    if (m_pp.isInPrimaryFile() && !FileName.ends_with(".moc")) {
         m_includeInfo.push_back(IncludeInfo{FileName, IsAngled, FilenameRange});
     }
 }

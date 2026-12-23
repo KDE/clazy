@@ -57,20 +57,12 @@ inline clang::Stmt *childAt(clang::Stmt *s, int index)
 }
 
 /**
- * Returns true if the string target starts with maybeBeginning
- */
-inline bool startsWith(std::string_view target, std::string_view maybeBeginning)
-{
-    return target.compare(0, maybeBeginning.length(), maybeBeginning) == 0;
-}
-
-/**
  * Returns true if the string target starts with any of the strings in beginningCandidates
  */
 inline bool startsWithAny(std::string_view target, const std::vector<std::string> &beginningCandidates)
 {
     return std::ranges::any_of(beginningCandidates, [target](const std::string &maybeBeginning) {
-        return clazy::startsWith(target, maybeBeginning);
+        return target.starts_with(maybeBeginning);
     });
 }
 
@@ -85,20 +77,12 @@ inline bool equalsAny(const std::string &target, const std::vector<std::string> 
 }
 
 /**
- * Returns true if the string target ends with maybeEnding
- */
-inline bool endsWith(std::string_view target, std::string_view maybeEnding)
-{
-    return target.size() >= maybeEnding.size() && target.compare(target.size() - maybeEnding.size(), maybeEnding.size(), maybeEnding) == 0;
-}
-
-/**
  * Returns true if the string target ends with any of the strings in endingCandidates
  */
 inline bool endsWithAny(const std::string &target, const std::vector<std::string> &endingCandidates)
 {
-    return std::ranges::any_of(endingCandidates, [target](const std::string &maybeEnding) {
-        return clazy::endsWith(target, maybeEnding);
+    return std::ranges::any_of(endingCandidates, [&target](const std::string &maybeEnding) {
+        return target.ends_with(maybeEnding);
     });
 }
 
@@ -128,8 +112,7 @@ inline std::vector<std::string_view> splitStringBySpaces(std::string_view str)
 
     std::vector<std::string_view> result;
     for (auto w = nextWord(str.cbegin()); w.first != str.cend(); w = nextWord(w.second)) {
-        // TODO[C++20] Use string_view(begin, end) constructor instead
-        result.emplace_back(std::addressof(*w.first), std::distance(w.first, w.second));
+        result.emplace_back(w.first, w.second);
     }
     return result;
 }

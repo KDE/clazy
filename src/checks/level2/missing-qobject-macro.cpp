@@ -66,7 +66,7 @@ void MissingQObjectMacro::VisitDecl(clang::Decl *decl)
     fixits.push_back(clazy::createInsertion(pos, "\n\tQ_OBJECT"));
 
     const std::string fileName = sm().getFilename(startLoc).str();
-    if (clazy::endsWith(fileName, ".cpp")) {
+    if (fileName.ends_with(".cpp")) {
         const std::string basename = std::filesystem::path(fileName).stem().string();
 
         if (!m_hasAddedMocFile && !m_context->preprocessorVisitor->hasInclude(basename + ".moc", false)) {
