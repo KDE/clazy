@@ -20,18 +20,20 @@
 #include <llvm/ADT/StringRef.h>
 #include <llvm/Support/Casting.h>
 
+#include <array>
 #include <cctype>
+#include <string_view>
 #include <vector>
 
 using namespace clang;
 
 static bool isMatchingClass(StringRef name)
 {
-    static const std::vector<StringRef> classes = {
+    static constexpr auto classes = std::to_array<std::string_view>({
         "QBitArray",          "QByteArray", "QChar",       "QDate",       "QDateTime", "QEasingCurve", "QJsonArray", "QJsonDocument", "QJsonObject",
         "QJsonValue",         "QLocale",    "QModelIndex", "QPoint",      "QPointF",   "QRect",        "QRectF",     "QRegExp",       "QString",
         "QRegularExpression", "QSize",      "QSizeF",      "QStringList", "QTime",     "QUrl",         "QUuid",
-    };
+    });
 
     return clazy::contains(classes, name);
 }

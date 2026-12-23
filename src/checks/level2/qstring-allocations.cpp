@@ -32,7 +32,9 @@
 #include <llvm/Support/Casting.h>
 #include <llvm/Support/raw_ostream.h>
 
+#include <array>
 #include <cassert>
+#include <string_view>
 #include <utility>
 
 using namespace clang;
@@ -84,7 +86,7 @@ void QStringAllocations::VisitStmt(clang::Stmt *stm)
 
 static bool betterTakeQLatin1String(CXXMethodDecl *method, StringLiteral *lt)
 {
-    static const std::vector<StringRef> methods = {
+    static constexpr auto methods = std::to_array<std::string_view>({
         "append",
         "compare",
         "endsWith",
@@ -95,7 +97,7 @@ static bool betterTakeQLatin1String(CXXMethodDecl *method, StringLiteral *lt)
         "replace",
         "contains",
         "indexOf",
-    };
+    });
 
     if (!clazy::isOfClass(method, "QString")) {
         return false;

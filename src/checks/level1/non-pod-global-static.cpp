@@ -24,6 +24,8 @@
 #include <llvm/ADT/StringRef.h>
 #include <llvm/Support/Casting.h>
 
+#include <array>
+#include <string_view>
 #include <vector>
 
 using namespace clang;
@@ -63,12 +65,12 @@ void NonPodGlobalStatic::VisitStmt(clang::Stmt *stm)
 
         // Walk up the macro expansion stack
         while (immediateMacroLoc.isMacroID()) {
-            static const std::vector<std::string> macrosToIgnore{
+            static constexpr auto macrosToIgnore = std::to_array<std::string_view>({
                 "Q_IMPORT_PLUGIN",
                 "Q_CONSTRUCTOR_FUNCTION",
                 "Q_DESTRUCTOR_FUNCTION",
                 "Q_COREAPP_STARTUP_FUNCTION",
-            };
+            });
 
             auto macroName = std::string_view(Lexer::getImmediateMacroName(immediateMacroLoc, sm(), lo()));
             if (clazy::startsWithAny(macroName, macrosToIgnore))

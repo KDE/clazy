@@ -19,6 +19,8 @@
 #include <clang/Basic/LLVM.h>
 #include <llvm/Support/Casting.h>
 
+#include <array>
+#include <string_view>
 #include <vector>
 
 using namespace clang;
@@ -30,7 +32,7 @@ static bool isInterestingCall(CallExpr *call)
         return false;
     }
 
-    static const std::vector<std::string> methods = {
+    static constexpr auto methods = std::to_array<std::string_view>({
         "QVector::toList",
         "QList::toVector",
         "QMap::values",
@@ -40,7 +42,7 @@ static bool isInterestingCall(CallExpr *call)
         "QHash::values",
         "QHash::keys",
         "QList::toList", // In case one has code compiling against Qt6, but Qt5 compat
-    };
+    });
 
     return clazy::contains(methods, clazy::qualifiedMethodName(func));
 }

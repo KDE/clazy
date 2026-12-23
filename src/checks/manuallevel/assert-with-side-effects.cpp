@@ -24,23 +24,24 @@
 #include <llvm/ADT/StringRef.h>
 #include <llvm/Support/Casting.h>
 
-#include <vector>
+#include <array>
+#include <string_view>
 
 using namespace clang;
 
 static bool functionIsOk(StringRef name)
 {
-    static const std::vector<StringRef> whitelist = {
+    static constexpr auto whitelist = std::to_array<std::string_view>({
         "qFuzzyIsNull", "qt_noop",    "qt_assert",  "qIsFinite",  "qIsInf",    "qIsNaN",       "qIsNumericType", "operator==", "operator<",
         "operator>",    "operator<=", "operator>=", "operator!=", "operator+", "operator-",    "q_func",         "d_func",     "isEmptyHelper",
         "qCross",       "qMin",       "qMax",       "qBound",     "priv",      "qobject_cast", "dbusService",
-    };
+    });
     return clazy::contains(whitelist, name);
 }
 
 static bool methodIsOK(const std::string &name)
 {
-    static const std::vector<std::string> whitelist = {
+    static constexpr auto whitelist = std::to_array<std::string_view>({
         "QList::begin",
         "QList::end",
         "QVector::begin",
@@ -53,7 +54,7 @@ static bool methodIsOK(const std::string &name)
         "QLinkedList::end",
         "QDataBuffer::first",
         "QOpenGLFunctions::glIsRenderbuffer",
-    };
+    });
     return clazy::contains(whitelist, name);
 }
 

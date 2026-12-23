@@ -25,9 +25,10 @@
 #include <llvm/ADT/StringRef.h>
 #include <llvm/Support/Casting.h>
 
+#include <array>
 #include <cstdlib>
 #include <string>
-#include <vector>
+#include <string_view>
 
 using namespace clang;
 
@@ -60,7 +61,7 @@ void UnusedNonTrivialVariable::VisitStmt(clang::Stmt *stmt)
 
 bool UnusedNonTrivialVariable::isUninterestingType(const CXXRecordDecl *record) const
 {
-    static const std::vector<StringRef> blacklist = {
+    static constexpr auto blacklist = std::to_array<std::string_view>({
         "QMutexLocker",
         "QDebugStateSaver",
         "QTextBlockFormat",
@@ -74,7 +75,7 @@ bool UnusedNonTrivialVariable::isUninterestingType(const CXXRecordDecl *record) 
         "QOrderedMutexLocker",
         "QTextLine",
         "QScopedScopeLevelCounter",
-    };
+    });
 
     // Check some obvious candidates first
     StringRef typeName = clazy::name(record);
@@ -86,12 +87,12 @@ bool UnusedNonTrivialVariable::isUninterestingType(const CXXRecordDecl *record) 
         return true;
     }
 
-    static const std::vector<StringRef> blacklistedTemplates = {
+    static constexpr auto blacklistedTemplates = std::to_array<std::string_view>({
         "QScopedPointer",
         "QSetValueOnDestroy",
         "QScopedValueRollback",
         "QScopeGuard",
-    };
+    });
     StringRef className = clazy::name(record);
     for (StringRef templateName : blacklistedTemplates) {
         if (className.starts_with(templateName)) {
@@ -110,7 +111,7 @@ bool UnusedNonTrivialVariable::isUninterestingType(const CXXRecordDecl *record) 
 bool UnusedNonTrivialVariable::isInterestingType(QualType t) const
 {
     // TODO Remove QColor in Qt6
-    static const std::vector<StringRef> nonTrivialTypes = {
+    static constexpr auto nonTrivialTypes = std::to_array<std::string_view>({
         "QColor",
         "QVariant",
         "QFont",
@@ -167,7 +168,7 @@ bool UnusedNonTrivialVariable::isInterestingType(QualType t) const
         "QRect",
         "QRectF",
         "QDomNode",
-    };
+    });
 
     const CXXRecordDecl *record = clazy::typeAsRecord(t);
     if (!record) {

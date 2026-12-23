@@ -11,6 +11,8 @@
 
 #include <algorithm>
 #include <cctype>
+#include <initializer_list>
+#include <span>
 #include <sstream>
 #include <string_view>
 
@@ -59,9 +61,9 @@ inline clang::Stmt *childAt(clang::Stmt *s, int index)
 /**
  * Returns true if the string target starts with any of the strings in beginningCandidates
  */
-inline bool startsWithAny(std::string_view target, const std::vector<std::string> &beginningCandidates)
+inline bool startsWithAny(std::string_view target, std::span<const std::string_view> beginningCandidates)
 {
-    return std::ranges::any_of(beginningCandidates, [target](const std::string &maybeBeginning) {
+    return std::ranges::any_of(beginningCandidates, [target](std::string_view maybeBeginning) {
         return target.starts_with(maybeBeginning);
     });
 }
@@ -69,9 +71,9 @@ inline bool startsWithAny(std::string_view target, const std::vector<std::string
 /**
  * Returns true if the target equals any of the candidate strings
  */
-inline bool equalsAny(const std::string &target, const std::vector<std::string> &candidates)
+inline bool equalsAny(std::string_view target, std::initializer_list<std::string_view> candidates)
 {
-    return std::ranges::any_of(candidates, [target](const std::string &candidate) {
+    return std::ranges::any_of(candidates, [target](std::string_view candidate) {
         return candidate == target;
     });
 }
@@ -79,9 +81,9 @@ inline bool equalsAny(const std::string &target, const std::vector<std::string> 
 /**
  * Returns true if the string target ends with any of the strings in endingCandidates
  */
-inline bool endsWithAny(const std::string &target, const std::vector<std::string> &endingCandidates)
+inline bool endsWithAny(std::string_view target, std::initializer_list<std::string_view> endingCandidates)
 {
-    return std::ranges::any_of(endingCandidates, [&target](const std::string &maybeEnding) {
+    return std::ranges::any_of(endingCandidates, [target](std::string_view maybeEnding) {
         return target.ends_with(maybeEnding);
     });
 }

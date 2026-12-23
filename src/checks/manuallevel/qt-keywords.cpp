@@ -18,7 +18,9 @@
 #include <llvm/ADT/StringRef.h>
 
 #include <algorithm>
+#include <array>
 #include <cctype>
+#include <string_view>
 #include <vector>
 
 using namespace clang;
@@ -37,7 +39,7 @@ void QtKeywords::VisitMacroExpands(const Token &macroNameTok, const SourceRange 
         }
     }
 
-    static const std::vector<StringRef> keywords = {"foreach", "signals", "slots", "emit"};
+    static constexpr auto keywords = std::to_array<std::string_view>({"foreach", "signals", "slots", "emit"});
     std::string name = ii->getName().str();
     if (!clazy::contains(keywords, name)) {
         return;

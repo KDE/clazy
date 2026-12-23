@@ -24,6 +24,8 @@
 #include <llvm/ADT/StringRef.h>
 #include <llvm/Support/Casting.h>
 
+#include <array>
+#include <string_view>
 #include <vector>
 
 using namespace clang;
@@ -34,7 +36,7 @@ static bool isInterestingFirstMethod(CXXMethodDecl *method)
         return false;
     }
 
-    static const std::vector<StringRef> list{"left", "mid", "right"};
+    static constexpr auto list = std::to_array<std::string_view>({"left", "mid", "right"});
     return clazy::contains(list, clazy::name(method));
 }
 
@@ -44,10 +46,10 @@ static bool isInterestingSecondMethod(CXXMethodDecl *method, const clang::LangOp
         return false;
     }
 
-    static const std::vector<StringRef> list{
+    static constexpr auto list = std::to_array<std::string_view>({
         "compare", "contains", "count",   "startsWith", "endsWith", "indexOf", "isEmpty",     "isNull",   "lastIndexOf", "length",
         "size",    "toDouble", "toFloat", "toInt",      "toUInt",   "toULong", "toULongLong", "toUShort", "toUcs4",
-    };
+    });
 
     if (!clazy::contains(list, clazy::name(method))) {
         return false;
@@ -62,7 +64,8 @@ static bool isMethodReceivingQStringRef(CXXMethodDecl *method)
         return false;
     }
 
-    static const std::vector<StringRef> list{"append", "compare", "count", "indexOf", "endsWith", "lastIndexOf", "localAwareCompare", "startsWidth"};
+    static constexpr auto list =
+        std::to_array<std::string_view>({"append", "compare", "count", "indexOf", "endsWith", "lastIndexOf", "localAwareCompare", "startsWidth"});
 
     if (clazy::contains(list, clazy::name(method))) {
         return true;

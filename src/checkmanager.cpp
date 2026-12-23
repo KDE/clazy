@@ -15,10 +15,12 @@
 #include <llvm/Support/raw_ostream.h>
 
 #include <algorithm>
+#include <array>
 #include <cassert>
 #include <cstdlib>
 #include <cstring>
 #include <iterator>
+#include <string_view>
 
 using namespace clang;
 
@@ -141,7 +143,7 @@ RegisteredFixIt::List CheckManager::availableFixIts(const std::string &checkName
     return it == m_fixitsByCheckName.end() ? RegisteredFixIt::List() : (*it).second;
 }
 
-static bool takeArgument(const std::string &arg, std::vector<std::string> &args)
+static bool takeArgument(std::string_view arg, std::vector<std::string> &args)
 {
     auto it = std::ranges::find(args, arg);
     if (it != args.end()) {
@@ -157,7 +159,7 @@ RegisteredCheck::List CheckManager::requestedChecks(std::vector<std::string> &ar
     RegisteredCheck::List result;
 
     // #1 Check if a level was specified
-    static const std::vector<std::string> levels = {"level0", "level1", "level2"};
+    static constexpr auto levels = std::to_array<std::string_view>({"level0", "level1", "level2"});
     const int numLevels = levels.size();
     CheckLevel requestedLevel = CheckLevelUndefined;
     for (int i = 0; i < numLevels; ++i) {
