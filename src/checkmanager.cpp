@@ -106,12 +106,9 @@ RegisteredCheck::List CheckManager::availableChecks(CheckLevel maxLevel) const
 {
     RegisteredCheck::List checks = m_registeredChecks;
 
-    checks.erase(remove_if(checks.begin(),
-                           checks.end(),
-                           [maxLevel](const RegisteredCheck &r) {
-                               return r.level > maxLevel;
-                           }),
-                 checks.end());
+    std::erase_if(checks, [maxLevel](const RegisteredCheck &r) {
+        return r.level > maxLevel;
+    });
 
     return checks;
 }
@@ -232,12 +229,9 @@ std::vector<std::pair<CheckBase *, RegisteredCheck>> CheckManager::createChecks(
 void CheckManager::removeChecksFromList(RegisteredCheck::List &list, std::vector<std::string> &checkNames)
 {
     for (auto &name : checkNames) {
-        list.erase(remove_if(list.begin(),
-                             list.end(),
-                             [name](const RegisteredCheck &c) {
-                                 return c.name == name;
-                             }),
-                   list.end());
+        std::erase_if(list, [&name](const RegisteredCheck &c) {
+            return c.name == name;
+        });
     }
 }
 
