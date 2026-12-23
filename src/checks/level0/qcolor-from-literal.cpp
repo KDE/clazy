@@ -46,7 +46,7 @@ static bool isQuadrupleDigitRgb(llvm::StringRef ref)
 
 static bool isStringColorLiteralPattern(StringRef str)
 {
-    if (!clazy::startsWith(str, "#")) {
+    if (!str.starts_with("#")) {
         return false;
     }
     return isSingleDigitRgb(str) || isDoubleDigitRgb(str) || isDoubleDigitRgba(str) || isTripleDigitRgb(str) || isQuadrupleDigitRgb(str);
@@ -74,7 +74,7 @@ public:
         }
 
         llvm::StringRef str = lt->getString();
-        if (!clazy::startsWith(str, "#")) {
+        if (!str.starts_with("#")) {
             return;
         }
 

@@ -71,7 +71,7 @@ void QBytearrayConversionToCStyle::VisitStmt(clang::Stmt *stmt)
         };
         // This only works with Qt6 where QByteArrayLiteral is a macro, but not with
         // Qt5 where QByteArrayLiteral is a lambda.
-        if (str.find("QByteArrayLiteral(") == 0) {
+        if (str.starts_with("QByteArrayLiteral(")) {
             modifyStr("QByteArrayLiteral(");
             CharSourceRange expRange = sm().getExpansionRange(funcCastExpr->getBeginLoc());
             if (!expRange.isValid()) {
@@ -80,7 +80,7 @@ void QBytearrayConversionToCStyle::VisitStmt(clang::Stmt *stmt)
             std::vector<FixItHint> fixits = {clazy::createReplacement(expRange.getAsRange(), std::string{str})};
             emitWarning(expRange.getBegin(), msg, fixits);
             return;
-        } else if (str.find("QByteArray(") == 0) {
+        } else if (str.starts_with("QByteArray(")) {
             modifyStr("QByteArray(");
             std::vector<FixItHint> fixits = {clazy::createReplacement(sr, std::string{str})};
             emitWarning(sr.getBegin(), msg, fixits);

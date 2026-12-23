@@ -51,7 +51,7 @@ void CheckManager::registerCheck(const RegisteredCheck &check)
 
 void CheckManager::registerFixIt(int id, const std::string &fixitName, const std::string &checkName)
 {
-    if (!clazy::startsWith(fixitName, s_fixitNamePrefix)) {
+    if (!fixitName.starts_with(s_fixitNamePrefix)) {
         assert(false);
         return;
     }
@@ -258,7 +258,7 @@ RegisteredCheck::List CheckManager::checksForCommaSeparatedString(const std::str
             auto it = checkForName(m_registeredChecks, checkName);
             const bool checkDoesntExist = it == m_registeredChecks.cend();
             if (checkDoesntExist) {
-                if (clazy::startsWith(name, s_levelPrefix) && name.size() == strlen(s_levelPrefix) + 1) {
+                if (name.starts_with(s_levelPrefix) && name.size() == strlen(s_levelPrefix) + 1) {
                     auto lastChar = name.back();
                     const int digit = lastChar - '0';
                     if (digit > CheckLevelUndefined && digit <= MaxCheckLevel) {
@@ -268,7 +268,7 @@ RegisteredCheck::List CheckManager::checksForCommaSeparatedString(const std::str
                         llvm::errs() << "Invalid level: " << name << "\n";
                     }
                 } else {
-                    if (clazy::startsWith(name, "no-")) {
+                    if (name.starts_with("no-")) {
                         std::string checkName = name;
                         checkName.erase(0, 3);
                         if (checkExists(checkName)) {

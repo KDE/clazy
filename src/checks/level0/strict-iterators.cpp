@@ -89,7 +89,7 @@ bool StrictIterators::handleImplicitCast(ImplicitCastExpr *implicitCast)
     }
 
     // const_iterator might be a typedef to pointer, like const T *, instead of a class, so just check for const qualification in that case
-    if (!(clazy::pointeeQualType(typeTo).isConstQualified() || clazy::endsWith(nameTo, "const_iterator"))) {
+    if (!(clazy::pointeeQualType(typeTo).isConstQualified() || nameTo.ends_with("const_iterator"))) {
         return false;
     }
 
@@ -127,13 +127,13 @@ bool StrictIterators::handleImplicitCast(ImplicitCastExpr *implicitCast)
     }
 
     // TODO: some util function to get the name of a nested class
-    const bool nameToIsIterator = nameTo == "iterator" || clazy::endsWith(nameTo, "::iterator");
+    const bool nameToIsIterator = nameTo == "iterator" || nameTo.ends_with("::iterator");
     if (nameToIsIterator) {
         return false;
     }
 
     const std::string nameFrom = clazy::simpleTypeName(typeFrom, lo());
-    const bool nameFromIsIterator = nameFrom == "iterator" || clazy::endsWith(nameFrom, "::iterator");
+    const bool nameFromIsIterator = nameFrom == "iterator" || nameFrom.ends_with("::iterator");
     if (!nameFromIsIterator) {
         return false;
     }
