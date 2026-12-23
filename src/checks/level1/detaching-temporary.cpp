@@ -22,6 +22,8 @@
 #include <clang/Basic/LLVM.h>
 #include <llvm/Support/Casting.h>
 
+#include <array>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 
@@ -49,13 +51,13 @@ DetachingTemporary::DetachingTemporary(const std::string &name, Options options)
 bool isAllowedChainedClass(const std::string &className)
 {
     // Members of those classes return values that have refCount of 1, so no detaching actually happens
-    static const std::vector<std::string> allowed = {"QString", "QByteArray"};
+    static constexpr auto allowed = std::to_array<std::string_view>({"QString", "QByteArray"});
     return clazy::contains(allowed, className);
 }
 
 bool isAllowedChainedMethod(const std::string &methodName)
 {
-    static const std::vector<std::string> allowed = {
+    static constexpr auto allowed = std::to_array<std::string_view>({
         "QMap::keys",
         "QMap::values",
         "QHash::keys",
@@ -75,7 +77,7 @@ bool isAllowedChainedMethod(const std::string &methodName)
         "QMimeData::formats",
         "i18n",
         "QAbstractTransition::targetStates",
-    };
+    });
     return clazy::contains(allowed, methodName);
 }
 

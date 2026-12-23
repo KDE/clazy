@@ -24,6 +24,8 @@
 #include <clang/Basic/LLVM.h>
 #include <llvm/Support/Casting.h>
 
+#include <array>
+#include <string_view>
 #include <utility>
 
 using namespace clang;
@@ -47,7 +49,7 @@ TemporaryIterator::TemporaryIterator(const std::string &name, Options options)
 static bool isBlacklistedFunction(const std::string &name)
 {
     // These are fine
-    static const std::vector<std::string> list = {"QVariant::toList", "QHash::operator[]", "QMap::operator[]", "QSet::operator[]"};
+    static constexpr auto list = std::to_array<std::string_view>({"QVariant::toList", "QHash::operator[]", "QMap::operator[]", "QSet::operator[]"});
     return clazy::contains(list, name);
 }
 

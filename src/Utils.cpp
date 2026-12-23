@@ -32,8 +32,10 @@
 #include <clang/Lex/Token.h>
 #include <llvm/Support/Casting.h>
 
+#include <array>
 #include <cctype>
 #include <iterator>
+#include <string_view>
 #include <utility>
 
 namespace clang
@@ -125,7 +127,7 @@ bool Utils::childsHaveSideEffects(Stmt *stm)
         return true;
     }
 
-    static const std::vector<StringRef> method_blacklist = {
+    static constexpr auto method_blacklist = std::to_array<std::string_view>({
         "isDestroyed",
         "isRecursive", // TODO: Use qualified name instead ?
         "q_func",
@@ -135,7 +137,7 @@ bool Utils::childsHaveSideEffects(Stmt *stm)
         "data",
         "fragment",
         "glIsRenderbuffer",
-    };
+    });
 
     auto *memberCall = dyn_cast<MemberExpr>(stm);
     if (memberCall) {

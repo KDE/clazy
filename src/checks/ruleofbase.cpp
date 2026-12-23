@@ -10,7 +10,8 @@
 
 #include <clang/AST/DeclCXX.h>
 
-#include <vector>
+#include <array>
+#include <string_view>
 
 using namespace clang;
 
@@ -27,7 +28,7 @@ bool RuleOfBase::isBlacklisted(CXXRecordDecl *record) const
 
     const auto qualifiedName = clazy::classNameFor(record);
 
-    static const std::vector<std::string> blacklisted = {
+    static constexpr auto blacklisted = std::to_array<std::string_view>({
         "QAtomicInt",
         "QBasicAtomicInteger",
         "QAtomicInteger",
@@ -63,6 +64,6 @@ bool RuleOfBase::isBlacklisted(CXXRecordDecl *record) const
         "QBitRef",
         "QJsonValueRef",
         "QTypedArrayData::iterator",
-    };
+    });
     return clazy::contains(blacklisted, qualifiedName);
 }

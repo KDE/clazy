@@ -15,13 +15,14 @@
 #include <clang/AST/Type.h>
 #include <llvm/ADT/StringRef.h>
 
-#include <vector>
+#include <array>
+#include <string_view>
 
 using namespace clang;
 
 static bool isInterestingContainer(StringRef name)
 {
-    static const std::vector<StringRef> containers = {"QMap", "QHash"};
+    static constexpr auto containers = std::to_array<std::string_view>({"QMap", "QHash"});
     return clazy::contains(containers, name);
 }
 

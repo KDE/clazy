@@ -18,6 +18,9 @@
 #include <llvm/ADT/ArrayRef.h>
 #include <llvm/Support/raw_ostream.h>
 
+#include <array>
+#include <string_view>
+
 using namespace clang;
 
 bool clazy::isQtIterableClass(clang::CXXRecordDecl *record)
@@ -218,7 +221,7 @@ bool clazy::isQtAssociativeContainer(clang::CXXRecordDecl *record)
 
 bool clazy::isQtAssociativeContainer(StringRef className)
 {
-    static const std::vector<StringRef> classes = {"QSet", "QMap", "QHash", "QMultiHash", "QMultiMap"};
+    static constexpr auto classes = std::to_array<std::string_view>({"QSet", "QMap", "QHash", "QMultiHash", "QMultiMap"});
     return clazy::contains(classes, className);
 }
 
@@ -228,7 +231,7 @@ bool clazy::isQObject(const CXXRecordDecl *decl, const std::string &qtNamespace)
 }
 bool clazy::isSharedPointer(CXXRecordDecl *record, const std::string &qtNamespace)
 {
-    static const std::vector<std::string> names = {"std::shared_ptr", "QSharedPointer", "boost::shared_ptr"};
+    static constexpr auto names = std::to_array<std::string_view>({"std::shared_ptr", "QSharedPointer", "boost::shared_ptr"});
     return record ? clazy::contains(names, trimQtNamespace(record->getQualifiedNameAsString(), qtNamespace)) : false;
 }
 
@@ -275,7 +278,7 @@ bool clazy::isJavaIterator(CXXRecordDecl *record)
         return false;
     }
 
-    static const std::vector<StringRef> names = {
+    static constexpr auto names = std::to_array<std::string_view>({
         "QHashIterator",
         "QMapIterator",
         "QSetIterator",
@@ -283,7 +286,7 @@ bool clazy::isJavaIterator(CXXRecordDecl *record)
         "QVectorIterator", // typedef in Qt6
         "QStringListIterator", // typedef in Qt6
         "QLinkedListIterator", // removed in Qt6
-    };
+    });
 
     return clazy::contains(names, clazy::name(record));
 }

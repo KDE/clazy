@@ -19,6 +19,8 @@
 #include <clang/Basic/LLVM.h>
 #include <llvm/Support/Casting.h>
 
+#include <array>
+#include <string_view>
 #include <vector>
 
 using namespace clang;
@@ -32,7 +34,7 @@ WritingToTemporary::WritingToTemporary(const std::string &name, Options options)
 
 static bool isDisallowedClass(const std::string &className)
 {
-    static const std::vector<std::string> disallowed = {
+    static constexpr auto disallowed = std::to_array<std::string_view>({
         "QTextCursor",
         "QDomElement",
         "KConfigGroup",
@@ -43,22 +45,22 @@ static bool isDisallowedClass(const std::string &className)
         "QDomNode",
         "QJSValue",
         "QTextTableCell",
-    };
+    });
     return clazy::contains(disallowed, className);
 }
 
 static bool isDisallowedMethod(const std::string &name)
 {
-    static const std::vector<std::string> disallowed = {"QColor::getCmyk", "QColor::getCmykF"};
+    static constexpr auto disallowed = std::to_array<std::string_view>({"QColor::getCmyk", "QColor::getCmykF"});
     return clazy::contains(disallowed, name);
 }
 
 static bool isKnownType(const std::string &className)
 {
-    static const std::vector<std::string> types = {
+    static constexpr auto types = std::to_array<std::string_view>({
         "QList",  "QVector", "QMap",      "QHash",     "QString",   "QSet",  "QByteArray", "QUrl",        "QVarLengthArray", "QLinkedList", "QRect",
         "QRectF", "QBitmap", "QVector2D", "QVector3D", "QVector4D", "QSize", "QSizeF",     "QSizePolicy", "QPoint",          "QPointF",     "QColor",
-    };
+    });
 
     return clazy::contains(types, className);
 }

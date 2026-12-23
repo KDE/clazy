@@ -14,6 +14,9 @@
 
 #include <clang/AST/ExprCXX.h>
 
+#include <array>
+#include <string_view>
+
 using namespace clang;
 
 void UseArrowOperatorInsteadOfData::VisitStmt(clang::Stmt *stmt)
@@ -35,7 +38,8 @@ void UseArrowOperatorInsteadOfData::VisitStmt(clang::Stmt *stmt)
         return;
     }
     const std::string func = clazy::qualifiedMethodName(funcDecl);
-    static const std::vector<std::string> whiteList{"QScopedPointer::data", "QPointer::data", "QSharedPointer::data", "QSharedDataPointer::data"};
+    static constexpr auto whiteList =
+        std::to_array<std::string_view>({"QScopedPointer::data", "QPointer::data", "QSharedPointer::data", "QSharedDataPointer::data"});
     if (!clazy::contains(whiteList, func)) {
         return;
     }

@@ -14,6 +14,9 @@
 #include <clang/AST/Expr.h>
 #include <clang/AST/ExprCXX.h>
 
+#include <array>
+#include <string_view>
+
 using namespace clang;
 
 RequiredResults::RequiredResults(const std::string &name)
@@ -23,7 +26,7 @@ RequiredResults::RequiredResults(const std::string &name)
 
 bool RequiredResults::shouldIgnoreMethod(const StringRef &qualifiedName)
 {
-    static const std::vector<StringRef> files = {
+    static constexpr auto files = std::to_array<std::string_view>({
         "QDir::mkdir",
         "QDir::rmdir",
         "QDir::mkpath",
@@ -60,7 +63,7 @@ bool RequiredResults::shouldIgnoreMethod(const StringRef &qualifiedName)
         "DOM::HTMLCollectionImpl::nextItem",
         "DOM::HTMLCollectionImpl::firstItem",
         "ImapResourceBase::settings",
-    };
+    });
 
     return clazy::contains(files, qualifiedName);
 }

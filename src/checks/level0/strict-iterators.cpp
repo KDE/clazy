@@ -25,7 +25,9 @@
 #include <llvm/ADT/StringRef.h>
 #include <llvm/Support/Casting.h>
 
+#include <array>
 #include <cassert>
+#include <string_view>
 
 using namespace clang;
 
@@ -98,7 +100,7 @@ bool StrictIterators::handleImplicitCast(ImplicitCastExpr *implicitCast)
         if (auto *memberCall = dyn_cast_or_null<CXXMemberCallExpr>(m_context->parentMap->getParent(implicitCast))) {
             auto memberFunctionDecl = memberCall->getMethodDecl();
             if (auto *parentClass = memberFunctionDecl->getParent()) {
-                static const std::vector<std::string> allow = {
+                static constexpr auto allow = std::to_array<std::string_view>({
                     "QMap<>::insert",
                     "QMap<>::erase",
                     "QHash<>::erase",
@@ -113,7 +115,7 @@ bool StrictIterators::handleImplicitCast(ImplicitCastExpr *implicitCast)
                     "QSet<>::insert",
                     "QMultiMap<>::erase",
                     "QMultiMap<>::insert",
-                };
+                });
 
                 const auto qualifiedName = parentClass->getNameAsString() + "<>::" + memberFunctionDecl->getNameAsString();
                 if (clazy::contains(allow, qualifiedName)) {

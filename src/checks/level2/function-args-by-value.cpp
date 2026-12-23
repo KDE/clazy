@@ -29,7 +29,9 @@
 #include <llvm/Support/Casting.h>
 #include <llvm/Support/raw_ostream.h>
 
+#include <array>
 #include <iterator>
+#include <string_view>
 #include <vector>
 
 using namespace clang;
@@ -45,7 +47,7 @@ bool FunctionArgsByValue::shouldIgnoreClass(CXXRecordDecl *record)
         return true;
     }
 
-    static const std::vector<std::string> ignoreList = {
+    static constexpr auto ignoreList = std::to_array<std::string_view>({
         "QDebug", // Too many warnings
         "QGenericReturnArgument",
         "QColor", // TODO: Remove in Qt6
@@ -59,7 +61,7 @@ bool FunctionArgsByValue::shouldIgnoreClass(CXXRecordDecl *record)
         "QHashDummyValue",
         "QCharRef",
         "QString::Null",
-    };
+    });
     return clazy::contains(ignoreList, record->getQualifiedNameAsString());
 }
 
@@ -72,7 +74,7 @@ bool FunctionArgsByValue::shouldIgnoreOperator(FunctionDecl *function)
 
 bool FunctionArgsByValue::shouldIgnoreFunction(clang::FunctionDecl *function)
 {
-    static const std::vector<std::string> qualifiedIgnoreList = {
+    static constexpr auto qualifiedIgnoreList = std::to_array<std::string_view>({
         "QDBusMessage::createErrorReply", // Fixed in Qt6
         "QMenu::exec", // Fixed in Qt6
         "QTextFrame::iterator", // Fixed in Qt6
@@ -83,7 +85,7 @@ bool FunctionArgsByValue::shouldIgnoreFunction(clang::FunctionDecl *function)
         "QWidget::addActions", // Fixed in Qt6
         "QSslCertificate::verify", // Fixed in Qt6
         "QSslConfiguration::setAllowedNextProtocols", // Fixed in Qt6
-    };
+    });
 
     return clazy::contains(qualifiedIgnoreList, function->getQualifiedNameAsString());
 }

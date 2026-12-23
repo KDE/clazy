@@ -28,7 +28,8 @@
 #include <llvm/ADT/StringRef.h>
 #include <llvm/Support/Casting.h>
 
-#include <vector>
+#include <array>
+#include <string_view>
 
 using namespace clang;
 
@@ -189,13 +190,13 @@ bool ImplicitCasts::isBoolToInt(FunctionDecl *func) const
         return false; // Disabled for now, too many false-positives when interacting with C code
     }
 
-    static const std::vector<std::string> functions = {"QString::arg"};
+    static constexpr auto functions = std::to_array<std::string_view>({"QString::arg"});
     return !clazy::contains(functions, func->getQualifiedNameAsString());
 }
 
 bool ImplicitCasts::isMacroToIgnore(SourceLocation loc) const
 {
-    static const std::vector<StringRef> macros = {"QVERIFY", "Q_UNLIKELY", "Q_LIKELY"};
+    static constexpr auto macros = std::to_array<std::string_view>({"QVERIFY", "Q_UNLIKELY", "Q_LIKELY"});
     if (!loc.isMacroID()) {
         return false;
     }

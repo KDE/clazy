@@ -14,6 +14,8 @@
 #include <clang/Basic/LLVM.h>
 #include <llvm/Support/Casting.h>
 
+#include <array>
+#include <string_view>
 #include <vector>
 
 using namespace clang;
@@ -25,7 +27,7 @@ static bool isInterestingCall1(CallExpr *call)
         return false;
     }
 
-    static const std::vector<std::string> methods{"QString::toUpper", "QString::toLower"};
+    static constexpr auto methods = std::to_array<std::string_view>({"QString::toUpper", "QString::toLower"});
     return clazy::contains(methods, clazy::qualifiedMethodName(func));
 }
 
@@ -36,7 +38,7 @@ static bool isInterestingCall2(CallExpr *call)
         return false;
     }
 
-    static const std::vector<std::string> methods{"QString::endsWith", "QString::startsWith", "QString::contains", "QString::compare"};
+    static constexpr auto methods = std::to_array<std::string_view>({"QString::endsWith", "QString::startsWith", "QString::contains", "QString::compare"});
     return clazy::contains(methods, clazy::qualifiedMethodName(func));
 }
 
